@@ -1,0 +1,48 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 680,
+  "height": 320,
+  "data": { "url": "sa2_summary_enriched.csv", "format": { "type": "csv" } },
+  "transform": [
+    { "filter": "isValid(datum.IRSAD_Decile) && isValid(datum.car_share)" },
+    { "filter": "datum.IRSAD_Decile >= 1 && datum.IRSAD_Decile <= 10" },
+    { "calculate": "toString(datum.IRSAD_Decile)", "as": "decile_str" }
+  ],
+  "layer": [
+    {
+      "mark": { "type": "boxplot", "extent": "min-max", "size": 30, "color": "#8bb6ff", "median": { "color": "#333" } },
+      "encoding": {
+        "x": { "field": "decile_str", "type": "ordinal", "title": "IRSAD decile", "sort": ["1","2","3","4","5","6","7","8","9","10"], "axis": { "labelAngle": 0 } },
+        "y": { "field": "car_share", "type": "quantitative", "title": "Car share", "axis": { "format": "%" } }
+      }
+    },
+    {
+      "transform": [
+        {
+          "aggregate": [
+            { "op": "min", "field": "car_share", "as": "min" },
+            { "op": "q1", "field": "car_share", "as": "q1" },
+            { "op": "median", "field": "car_share", "as": "med" },
+            { "op": "q3", "field": "car_share", "as": "q3" },
+            { "op": "max", "field": "car_share", "as": "max" }
+          ],
+          "groupby": ["decile_str"]
+        }
+      ],
+      "mark": { "type": "point", "opacity": 0, "size": 200 },
+      "encoding": {
+        "x": { "field": "decile_str", "type": "ordinal", "sort": ["1","2","3","4","5","6","7","8","9","10"] },
+        "y": { "field": "med", "type": "quantitative" },
+        "tooltip": [
+          { "field": "decile_str", "title": "IRSAD decile" },
+          { "field": "min", "title": "Min", "format": ".2%" },
+          { "field": "q1", "title": "Q1", "format": ".2%" },
+          { "field": "med", "title": "Median", "format": ".2%" },
+          { "field": "q3", "title": "Q3", "format": ".2%" },
+          { "field": "max", "title": "Max", "format": ".2%" }
+        ]
+      }
+    }
+  ],
+  "config": { "view": { "stroke": null } }
+}

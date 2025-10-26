@@ -1,0 +1,35 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 800,
+  "height": 560,
+  "data": { "url": "sa2_summary_enriched.csv", "format": { "type": "csv" } },
+  "params": [
+    {
+      "name": "viewSel",
+      "value": "High access, car-heavy",
+      "bind": { "input": "select", "options": ["High access, car-heavy", "Low access, best PT share"] }
+    }
+  ],
+  "transform": [
+    { "filter": "isValid(datum.stops_per_km2) && isValid(datum.car_share) && isValid(datum.pt_share)" },
+    { "calculate": "datum.stops_per_km2 >= 5", "as": "isHighAccess" },
+    { "calculate": "datum.stops_per_km2 < 5",  "as": "isLowAccess"  },
+    { "calculate": "datum.car_share >= 0.80",  "as": "isCarHeavy"   },
+    { "filter": "viewSel == 'High access, car-heavy' ? (datum.isHighAccess && datum.isCarHeavy) : datum.isLowAccess" },
+    { "calculate": "viewSel == 'High access, car-heavy' ? datum.car_share : datum.pt_share", "as": "sortMetric" },
+    { "window": [{ "op": "rank", "as": "r" }], "sort": [{ "field": "sortMetric", "order": "descending" }] },
+    { "filter": "datum.r <= 15" }
+  ],
+  "mark": { "type": "bar" },
+  "encoding": {
+    "y": { "field": "SA2_NAME21", "type": "nominal", "sort": { "field": "sortMetric", "order": "descending" }, "title": "SA2" },
+    "x": { "field": "sortMetric", "type": "quantitative", "title": { "expr": "viewSel == 'High access, car-heavy' ? 'Car share' : 'Public transport share'" }, "axis": { "format": "%" }, "scale": { "domain": [0, 1] } },
+    "color": { "field": "stops_per_km2", "type": "quantitative", "scale": { "scheme": "blues" }, "title": "Stops per km²" },
+    "tooltip": [
+      { "field": "SA2_NAME21", "title": "SA2" },
+      { "field": "stops_per_km2", "title": "Stops / km²", "format": ".1f" },
+      { "field": "car_share", "title": "Car share", "format": ".1%" },
+      { "field": "pt_share", "title": "PT share", "format": ".1%" }
+    ]
+  }
+}

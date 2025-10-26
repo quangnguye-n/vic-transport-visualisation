@@ -1,0 +1,43 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 680,
+  "height": 740,
+  "projection": { "type": "mercator" },
+  "layer": [
+    {
+      "data": { "url": "vic_sa2_2021_simplified.topo.json", "format": { "type": "topojson", "feature": "vic_sa2_2021" } },
+      "mark": { "type": "geoshape", "fill": "#f5f5f5", "stroke": "#c7c7c7", "strokeWidth": 0.5 }
+    },
+    {
+      "data": { "url": "vic_sa2_2021_simplified.topo.json", "format": { "type": "topojson", "feature": "vic_sa2_2021" } },
+      "transform": [
+        {
+          "lookup": "properties.SA2_CODE21",
+          "from": {
+            "data": { "url": "sa2_summary_enriched.csv" },
+            "key": "SA2_CODE_2021",
+            "fields": ["SA2_NAME21","stops_per_km2","stops_count","car_share","pt_share"]
+          }
+        },
+        { "filter": "isValid(datum.stops_per_km2)" },
+        { "calculate": "min(datum.stops_per_km2, 15)", "as": "stops_km2_capped" }
+      ],
+      "mark": { "type": "geoshape", "stroke": "white", "strokeWidth": 0.3 },
+      "encoding": {
+        "color": {
+          "field": "stops_km2_capped",
+          "type": "quantitative",
+          "title": "Stops per km²",
+          "scale": { "type": "sqrt", "domain": [0, 15], "scheme": "blues" }
+        },
+        "tooltip": [
+          { "field": "SA2_NAME21", "title": "SA2" },
+          { "field": "stops_per_km2", "title": "Stops / km²", "format": ".1f" },
+          { "field": "stops_count", "title": "PT stops (count)", "format": ",d" },
+          { "field": "car_share", "title": "Car share", "format": ".0%" },
+          { "field": "pt_share", "title": "PT share", "format": ".0%" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 680,
+  "height": 740,
+  "params": [
+    {
+      "name": "MinStops",
+      "value": 0,
+      "bind": { "input": "range", "min": 0, "max": 60, "step": 1, "name": "Min stops/km²: " }
+    }
+  ],
+  "projection": { "type": "mercator" },
+  "layer": [
+    {
+      "data": { "url": "vic_sa2_2021_simplified.topo.json", "format": { "type": "topojson", "feature": "vic_sa2_2021" } },
+      "mark": { "type": "geoshape", "fill": "#f5f5f5", "stroke": "#c7c7c7", "strokeWidth": 0.5 }
+    },
+    {
+      "data": { "url": "vic_sa2_2021_simplified.topo.json", "format": { "type": "topojson", "feature": "vic_sa2_2021" } },
+      "transform": [
+        {
+          "lookup": "properties.SA2_CODE21",
+          "from": {
+            "data": { "url": "sa2_summary_enriched.csv" },
+            "key": "SA2_CODE_2021",
+            "fields": ["SA2_NAME21","car_share","pt_share","stops_count","stops_per_km2","went_to_work_total","region"]
+          }
+        },
+        { "filter": "isValid(datum.car_share) && isValid(datum.stops_per_km2)" },
+        { "filter": "datum.stops_per_km2 >= MinStops" }
+      ],
+      "mark": { "type": "geoshape", "stroke": "white", "strokeWidth": 0.3 },
+      "encoding": {
+        "color": {
+          "field": "car_share",
+          "type": "quantitative",
+          "title": "Car share",
+          "scale": { "scheme": "blues", "domain": [0.6, 1.0] },
+          "legend": { "format": "%" }
+        },
+        "tooltip": [
+          { "field": "SA2_NAME21", "title": "SA2" },
+          { "field": "car_share", "title": "Car share", "format": ".1%" },
+          { "field": "pt_share", "title": "PT share", "format": ".1%" },
+          { "field": "stops_per_km2", "title": "Stops / km²", "format": ".1f" },
+          { "field": "stops_count", "title": "PT stops (count)", "format": ",d" },
+          { "field": "went_to_work_total", "title": "Workers (denominator)", "format": ",d" }
+        ]
+      }
+    },
+    {
+      "data": { "values": [{ "label": "Inner Melbourne: more stops → lower car share", "lon": 144.9631, "lat": -39.40 }] },
+      "mark": { "type": "text", "fontSize": 10, "align": "center", "fill": "#000" },
+      "encoding": { "text": { "field": "label" }, "longitude": { "field": "lon" }, "latitude": { "field": "lat" } }
+    },
+    {
+      "data": { "values": [{ "lon": 144.9631, "lat": -39.40 }, { "lon": 144.9631, "lat": -37.8136 }] },
+      "mark": { "type": "line", "stroke": "#000", "strokeWidth": 1.2 },
+      "encoding": { "longitude": { "field": "lon" }, "latitude": { "field": "lat" } }
+    },
+    {
+      "mark": { "type": "text", "align": "left", "x": 10, "y": 20, "fontSize": 11, "fill": "#444" },
+      "encoding": { "text": { "signal": "'Filter: stops/km² ≥ ' + MinStops" } }
+    }
+  ]
+}

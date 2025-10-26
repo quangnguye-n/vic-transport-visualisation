@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VIC transport access vs car dependence</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #fafafa;
+      color: #111;
+    }
+
+    header, main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .caption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 24px;
+    }
+
+    .card > div[id] {
+      margin: 0 -4px;
+    }
+
+    label, input, select {
+      font: inherit;
+    }
+
+    .story {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr; 
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+    .pane {
+      display: grid;
+      gap: 16px;
+    }
+    .viz {
+      position: sticky; 
+      top: 16px;
+      align-self: start;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #6b7280;
+      font-size: 12px;
+      margin: 0;
+    }
+    .step {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .step h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+    .step p {
+      margin: 0;
+      color: #374151;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .takeaway {
+      margin-top: 10px;
+      background: #eef6ff;
+      border-left: 4px solid #7bb6da;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #0f172a;
+      font-size: 14px;
+    }
+
+    .card.two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+    .chart-note { font-size: 14px; color: #374151; }
+    .chart-note strong { color: #0f172a; }
+
+    .lede {
+      margin: 6px 0 14px;
+      font-size: 15px;
+      color: #374151;
+      line-height: 1.5;
+    }
+    .lede strong { color: #0f172a; }
+
+    .outro {
+      margin-top: 18px;
+      background: #f1f5f9;
+      border-left: 4px solid #7bb6da;
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #0f172a;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .outro h3 { margin: 0 0 6px; font-size: 16px; }
+    .outro ul { margin: 8px 0 0 18px; }
+
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Public transport access vs car dependence in Victoria</h1>
+    <header>
+      <p class="lede"> Using ABS 2021 commuting data and GTFS stop locations at the SA2 level, we look at how public-transport stop density relates to car-commute share across Victoria.</p>
+      <p class="lede">Most areas are car-dominated, but once access reaches roughly the mid-teens (stops/km^2) the relationship bends: more access -> less car use. Still, outcomes vary by neighbourhood context (SEIFA, pricing/parking, walkability and job locations).</p>
+    </header>
+
+  </header>
+
+  <main class="stack">
+    <section class="story">
+      <div class="pane">
+        <h2>Car share by SA2 (filter by stop density)</h2>
+
+        <div class="step">
+          <h3> The big picture</h3>
+          <p>
+            Most SA2s outside inner Melbourne are highly car-dependent. Use the slider
+            at the bottom to hide areas with very low stop density and watch how the
+            pattern changes.
+          </p>
+        </div>
+
+        <div class="step">
+          <h3> Access matters</h3>
+          <p>
+            As you raise the “Min stops/km^2” filter, inner-area SA2s remain visible and
+            their car share is generally lower. Outer growth areas fade first.
+          </p>
+        </div>
+
+        <div class="step">
+          <h3> Not just CBD</h3>
+          <p>
+            Some middle-ring pockets keep showing up even at higher access thresholds.
+            These are candidates for reducing car dependence with targeted service boosts.
+          </p>
+        </div>
+      </div>
+
+      <div class="viz card">
+        <div id="map"></div>
+        <p class="caption">
+          Data: ABS 2021 (G62/G01) and GTFS stop locations. Slider filters SA2s below a chosen
+          stop density (stops per km^2).
+        </p>
+      </div>
+    </section>
+
+    <section class="story">
+      <div class="pane">
+        <h2>Stops per km^2 vs car share - coloured by SEIFA (IRSAD decile)</h2>
+
+        <div class="step">
+          <h3>Same access, different outcomes</h3>
+          <p>At similar stop densities, more advantaged areas (darker blues) often have lower car share.</p>
+        </div>
+
+        <div class="step">
+          <h3>Policy signal</h3>
+          <p>Access helps, but neighbourhood context shapes mode choice too - pricing, parking, land-use and walkability all play a role.</p>
+        </div>
+      </div>
+
+      <div class="viz card">
+        <div id="seifa-scatter"></div>
+        <p class ="caption">Hover over the deciles in the legend to isolate socio-economic groups. Higher decile = higher socio-economic advantage.</p>
+      </div>
+    </section>
+
+    <section class="card two-col">
+      <div id="seifa-box"></div>
+      <div class="chart-note">
+        <h2>Bot plot of car-commute share by socio-economic advantage (SEIFA – IRSAD deciles)</h2>
+          Each box summarises car-commute share across all SA2s within a SEIFA (IRSAD) decile.
+          The line is the median; the box is the middle 50% (Q1–Q3);
+          the whiskers show the full range (min–max).
+          X = decile (1 disadvantaged -> 10 advantaged); Y = car share.
+        </p>
+        <p></p>
+          Car use is high in every decile, but dispersion widens with advantage:
+          Decile 10 tends to a lower median and a wider spread,
+          indicating more advantaged areas include several pockets that buck car dependence.
+        </p>
+      </div>
+    </section>
+
+
+    <section class="story">
+      <div class="pane">
+        <h2>Map - Public transport access (stops per km^2)</h2>
+
+        <div class="step">
+          <h3>Core coverage</h3>
+          <p>High densities cluster in inner Melbourne and key corridors - the network spine.</p>
+        </div>
+
+        <div class="step">
+          <h3>Gaps to watch</h3>
+          <p>Outer-area pockets with rapid growth often lag in access - targets for new services.</p>
+        </div>
+
+        <div class="step">
+          <h3>Compare with car share</h3>
+          <p>Cross-reference with the earlier car-share map to see how access lines up with behaviour.</p>
+        </div>
+      </div>
+
+      <div class="viz card">
+        <div id="map-access"></div>
+        <p class="caption">Darker = more PT stops per km^2.</p>
+      </div>
+    </section>
+
+
+    <section class="card">
+      <h2>Suburbs with the highest car and PT shares</h2>
+      <div id="buckers"></div>
+      <p class="caption">
+        These suburbs have strong stop density but still rely heavily on cars. Alternatively, we can toggle the view to see those with the highest public transport shares.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Top 15 SA2s by public transport share</h2>
+      <div id="rank-pt"></div>
+      <p class="caption">PT commuting concentrates in the CBD/inner corridor SA2s (30–50% PT share). These are useful exemplars for service design and land-use/parking settings that allow for mode shift.</p>
+    </section>
+
+    <section class="card">
+      <h2>Distribution of car commuting across SA2s</h2>
+      <div id="hist-car"></div>
+      <p class="caption">The distribution is heavily right-skewed: most SA2s sit around ~90%+ car share. The small left tail represents places where PT/walkability shifts behaviour.</p>
+    </section>
+
+    <section class="card outro">
+      <h3>So what?</h3>
+      <p>What does this mean?<p>
+        Improving access matters, but access alone isn’t sufficient. Inner areas combine dense networks with policies and urban form that support PT. Some middle-ring suburbs show potential, while outer suburbs are a little behind.</p>
+      <p>What should we do next?</p>
+      <ul>
+        <li>Service: strengthen coverage in outer suburbs, and protect the network in the inner areas of Victoria.</li>
+        <li>Policy & place: adjust parking, pricing and land use in highly accessible but car heavy suburbs. Learn from low accessible but high PT covered places near major train, tram and bus lines</li>
+      </ul>
+    </section>
+
+
+  </main>
+
+  <script>
+    const embedOpts = { actions: false, tooltip: { theme: "dark" } };
+    vegaEmbed("#map", "map.json", embedOpts);
+    vegaEmbed("#seifa-scatter","seifa_scatter.json",embedOpts);
+    vegaEmbed("#seifa-box", "seifa_box.json", embedOpts);
+    vegaEmbed("#map-access", "access_map.json", embedOpts);
+    vegaEmbed("#buckers", "buckers.json", embedOpts);
+    vegaEmbed("#rank-pt", "rank_pt.json", embedOpts);
+    vegaEmbed("#hist-car", "hist_car.json", embedOpts);
+  </script>
+
+</body>
+</html>

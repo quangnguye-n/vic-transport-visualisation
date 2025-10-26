@@ -1,0 +1,28 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 800,
+  "height": 320,
+  "data": { "url": "sa2_summary_enriched.csv", "format": { "type": "csv" } },
+  "transform": [{ "filter": "isValid(datum.car_share)" }],
+  "layer": [
+    {
+      "mark": { "type": "bar", "tooltip": true },
+      "encoding": {
+        "x": { "field": "car_share", "type": "quantitative", "bin": { "step": 0.05 }, "axis": { "format": "%" }, "title": "Car share (binned)" },
+        "y": { "aggregate": "count", "type": "quantitative", "title": "SA2 count" },
+        "color": { "value": "#7bb6da" }
+      }
+    },
+    {
+      "data": { "url": "data/sa2_summary_enriched.csv", "format": { "type": "csv" } },
+      "transform": [
+        { "filter": "isValid(datum.car_share)" },
+        { "aggregate": [{ "op": "median", "field": "car_share", "as": "med" }] }
+      ],
+      "layer": [
+        { "mark": { "type": "rule", "strokeDash": [4,4], "stroke": "#333" }, "encoding": { "x": { "field": "med", "type": "quantitative" } } },
+        { "mark": { "type": "text", "dy": -6, "fontSize": 11, "fontWeight": "bold", "fill": "#333" }, "encoding": { "x": { "field": "med", "type": "quantitative" }, "y": { "value": 0 }, "text": { "value": "Median" } } }
+      ]
+    }
+  ]
+}
